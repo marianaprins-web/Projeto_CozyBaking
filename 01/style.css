@@ -1,0 +1,1274 @@
+
+  :root {
+    /* Paleta Pastel Kawaii Retrô (Personalizável via JS) */
+    --wall-bg: #fff3e6;
+    --wall-stripe: #ffe4d6;
+    --floor-1: #f5dcc4;
+    --floor-2: #ebd0b5;
+    --fridge-color: #a8e6cf;
+    --fridge-dark: #7ecba9;
+    --cabinet-color: #f8b8c8;
+    --cabinet-dark: #e092a6;
+    --counter-top: #fff9f2;
+    --counter-edge: #e2c5a8;
+    --curtain-color: #ffd1dc;
+    --curtain-accent: #f497b0;
+    --outline: #5c4338;
+    --text-main: #4a352c;
+    --text-soft: #7c5f52;
+    --accent-pink: #ff8fab;
+    --accent-mint: #74c69d;
+    --accent-gold: #ffb703;
+    --ui-bg: #fffaf5;
+    --shadow-pixel: 4px 4px 0px rgba(92, 67, 56, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: #3a2a24;
+    color: var(--text-main);
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pixel-font {
+    font-family: 'Silkscreen', monospace;
+    letter-spacing: -0.5px;
+  }
+
+  /* Container Principal Responsivo 16:9 / Adaptável */
+  #game-viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    max-width: 1360px;
+    max-height: 820px;
+    background: var(--wall-bg);
+    border: 4px solid var(--outline);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 900px) {
+    #game-viewport {
+      border-radius: 0;
+      border: none;
+      max-width: 100vw;
+      max-height: 100vh;
+    }
+  }
+
+  /* =========================================================
+     CENÁRIO ESTÁTICO DA COZINHA (CÂMERA FIXA FRONTAL)
+  ========================================================= */
+  #kitchen-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--wall-bg) 0px,
+      var(--wall-bg) 36px,
+      var(--wall-stripe) 36px,
+      var(--wall-stripe) 72px
+    );
+    overflow: hidden;
+  }
+
+  /* Azulejos atrás da bancada */
+  .backsplash {
+    position: absolute;
+    left: 21%;
+    right: 2%;
+    top: 38%;
+    height: 22%;
+    background-color: #fffdfa;
+    background-image:
+      linear-gradient(to right, rgba(92,67,56,0.12) 2px, transparent 2px),
+      linear-gradient(to bottom, rgba(92,67,56,0.12) 2px, transparent 2px);
+    background-size: 28px 28px;
+    border-top: 3px solid var(--outline);
+    border-bottom: 3px solid var(--outline);
+    z-index: 1;
+  }
+
+  /* Piso quadriculado retrô */
+  .kitchen-floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14%;
+    background-image: conic-gradient(
+      var(--floor-1) 90deg,
+      var(--floor-2) 90deg 180deg,
+      var(--floor-1) 180deg 270deg,
+      var(--floor-2) 270deg
+    );
+    background-size: 44px 44px;
+    border-top: 4px solid var(--outline);
+    z-index: 1;
+  }
+
+  /* =========================================================
+     JANELA COM CLIMA DINÂMICO E CORTINAS
+  ========================================================= */
+  .kitchen-window {
+    position: absolute;
+    left: 44%;
+    top: 6%;
+    width: 24%;
+    height: 31%;
+    border: 4px solid var(--outline);
+    border-radius: 8px;
+    background: #a5def5;
+    overflow: hidden;
+    z-index: 2;
+    cursor: pointer;
+    box-shadow: inset 0 0 12px rgba(255,255,255,0.5);
+    transition: background 0.8s ease;
+  }
+  .kitchen-window.weather-sunny { background: linear-gradient(180deg, #87d4fa 0%, #d8f3ff 100%); }
+  .kitchen-window.weather-rainy { background: linear-gradient(180deg, #738fa7 0%, #b0c4d4 100%); }
+  .kitchen-window.weather-sunset { background: linear-gradient(180deg, #ff9a8b 0%, #ffcf96 65%, #ffeaa7 100%); }
+  .kitchen-window.weather-night { background: linear-gradient(180deg, #2b2d5c 0%, #4b4e8a 100%); }
+
+  .window-sky-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .window-sun {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffe066;
+    border: 3px solid #f4a261;
+    top: 14%;
+    right: 18%;
+    box-shadow: 0 0 18px #ffe066;
+    transition: all 0.6s;
+  }
+  .weather-rainy .window-sun { opacity: 0; }
+  .weather-night .window-sun {
+    background: #fff3b0;
+    border-color: #e0c068;
+    box-shadow: 0 0 14px #fff3b0;
+  }
+  .weather-sunset .window-sun {
+    top: 48%;
+    background: #ff7b54;
+    border-color: #d64933;
+  }
+
+  .window-cloud {
+    position: absolute;
+    background: #ffffff;
+    border: 2px solid rgba(92,67,56,0.25);
+    border-radius: 20px;
+    height: 18px;
+    width: 48px;
+    top: 22%;
+    left: -20%;
+    animation: cloudMove 18s linear infinite;
+  }
+  .window-cloud.c2 { top: 44%; width: 38px; height: 14px; animation-duration: 24s; animation-delay: -8s; }
+  .weather-rainy .window-cloud { background: #cfd8dc; }
+  .weather-night .window-cloud { background: #6b6fa8; opacity: 0.5; }
+
+  @keyframes cloudMove {
+    from { left: -25%; }
+    to { left: 115%; }
+  }
+
+  .rain-drop {
+    position: absolute;
+    width: 2px;
+    height: 12px;
+    background: rgba(220, 240, 255, 0.85);
+    top: -15px;
+    display: none;
+    animation: rainFall 0.7s linear infinite;
+  }
+  .weather-rainy .rain-drop { display: block; }
+  @keyframes rainFall {
+    to { transform: translateY(190px) translateX(-12px); }
+  }
+
+  .star-dot {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff9c4;
+    display: none;
+    animation: twinkle 1.8s ease-in-out infinite alternate;
+  }
+  .weather-night .star-dot { display: block; }
+  @keyframes twinkle { from { opacity: 0.3; } to { opacity: 1; } }
+
+  /* Grade da janela */
+  .window-frame-v {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: #fff;
+    border-left: 2px solid var(--outline);
+    border-right: 2px solid var(--outline);
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .window-frame-h {
+    position: absolute;
+    top: 52%;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: #fff;
+    border-top: 2px solid var(--outline);
+    border-bottom: 2px solid var(--outline);
+    z-index: 2;
+  }
+
+  /* Cortinas fofas */
+  .curtain {
+    position: absolute;
+    top: 0;
+    width: 24%;
+    height: 86%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--curtain-color) 0px,
+      var(--curtain-color) 8px,
+      var(--curtain-accent) 8px,
+      var(--curtain-accent) 12px
+    );
+    border-bottom: 3px solid var(--outline);
+    z-index: 3;
+    transition: background 0.3s;
+  }
+  .curtain.left { left: 0; border-right: 3px solid var(--outline); border-bottom-right-radius: 26px; }
+  .curtain.right { right: 0; border-left: 3px solid var(--outline); border-bottom-left-radius: 26px; }
+
+  .window-weather-badge {
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    z-index: 4;
+    background: rgba(255,250,245,0.88);
+    border: 2px solid var(--outline);
+    border-radius: 8px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Plantinha na janela (personalizável) */
+  .window-plant {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    font-size: 22px;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2));
+  }
+
+  /* =========================================================
+     GELADEIRA RETRÔ REAL (ESQUERDA)
+  ========================================================= */
+  .fridge {
+    position: absolute;
+    left: 2%;
+    top: 12%;
+    width: 18%;
+    height: 76%;
+    background: var(--fridge-color);
+    border: 4px solid var(--outline);
+    border-radius: 22px 22px 10px 10px;
+    z-index: 5;
+    box-shadow: inset -8px 0 0 var(--fridge-dark), var(--shadow-pixel);
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .fridge-freezer {
+    position: relative;
+    width: 100%;
+    height: 28%;
+    border-bottom: 4px solid var(--outline);
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fridge-badge {
+    background: #fff;
+    border: 2px solid var(--outline);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--outline);
+    letter-spacing: 1px;
+  }
+  .fridge-handle {
+    position: absolute;
+    right: 10px;
+    width: 10px;
+    height: 44px;
+    background: linear-gradient(90deg, #ffffff, #d9e2ec, #9fb3c8);
+    border: 2.5px solid var(--outline);
+    border-radius: 6px;
+  }
+  .fridge-freezer .fridge-handle { bottom: 12px; height: 28px; }
+  .fridge-main {
+    position: relative;
+    width: 100%;
+    height: 72%;
+  }
+  .fridge-main .fridge-handle { top: 20px; height: 64px; }
+  .fridge-magnet {
+    position: absolute;
+    font-size: 16px;
+    pointer-events: none;
+  }
+  .fridge-feet {
+    position: absolute;
+    bottom: -8px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .fridge-foot {
+    width: 16px;
+    height: 8px;
+    background: var(--outline);
+    border-radius: 0 0 4px 4px;
+  }
+
+  /* Interior da Geladeira (Pop-over realista quando aberta) */
+  .furniture-interior {
+    position: absolute;
+    display: none;
+    background: #f0f9ff;
+    border: 4px solid var(--outline);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    z-index: 40;
+    padding: 10px;
+    flex-direction: column;
+    gap: 8px;
+    animation: popOpen 0.18s ease-out;
+  }
+  .furniture-interior.open { display: flex; }
+
+  @keyframes popOpen {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .interior-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--outline);
+    padding-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .btn-close-small {
+    background: #ff8fab;
+    color: #fff;
+    border: 2px solid var(--outline);
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-close-small:hover { filter: brightness(1.08); }
+
+  .shelf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: rgba(255,255,255,0.65);
+    padding: 8px;
+    border-radius: 10px;
+    border: 2px solid rgba(92,67,56,0.2);
+  }
+
+  /* =========================================================
+     ARMÁRIOS SUPERIORES REAIS
+  ========================================================= */
+  .upper-cabinet {
+    position: absolute;
+    top: 5%;
+    height: 30%;
+    background: var(--cabinet-color);
+    border: 4px solid var(--outline);
+    border-radius: 8px;
+    z-index: 5;
+    display: flex;
+    box-shadow: var(--shadow-pixel);
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .upper-cabinet.left { left: 22%; width: 20%; }
+  .upper-cabinet.right { left: 70%; width: 28%; }
+
+  .cab-door {
+    flex: 1;
+    height: 100%;
+    border-right: 3px solid var(--outline);
+    position: relative;
+    padding: 8px;
+  }
+  .cab-door:last-child { border-right: none; }
+  .cab-panel {
+    width: 100%;
+    height: 100%;
+    border: 2.5px solid var(--cabinet-dark);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.18);
+  }
+  .cab-knob {
+    position: absolute;
+    bottom: 14px;
+    width: 10px;
+    height: 10px;
+    background: #fff3d6;
+    border: 2px solid var(--outline);
+    border-radius: 50%;
+  }
+  .cab-door:first-child .cab-knob { right: 12px; }
+  .cab-door:last-child .cab-knob { left: 12px; }
+
+  .furniture-label {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ui-bg);
+    border: 2px solid var(--outline);
+    border-radius: 8px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     BANCADA CENTRAL, PIA, GAVETAS E FOGÃO/FORNO
+  ========================================================= */
+  .counter-surface {
+    position: absolute;
+    left: 21%;
+    right: 2%;
+    top: 56%;
+    height: 5%;
+    background: var(--counter-top);
+    border: 4px solid var(--outline);
+    border-radius: 6px;
+    z-index: 6;
+    box-shadow: 0 4px 0 var(--counter-edge);
+  }
+
+  /* Base inferior da bancada (Pia + Gavetas) */
+  .lower-cabinets {
+    position: absolute;
+    left: 22%;
+    width: 50%;
+    top: 61%;
+    height: 27%;
+    background: var(--cabinet-color);
+    border: 4px solid var(--outline);
+    border-top: none;
+    z-index: 5;
+    display: flex;
+    box-shadow: var(--shadow-pixel);
+  }
+
+  /* Seção da Pia (Esquerda da bancada) */
+  .sink-area {
+    position: absolute;
+    left: 23%;
+    top: 47%;
+    width: 15%;
+    height: 12%;
+    z-index: 7;
+    cursor: pointer;
+  }
+  .faucet-neck {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 18px;
+    height: 30px;
+    border: 4px solid var(--outline);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    background: #d9e2ec;
+    transform: translateX(-50%);
+  }
+  .sink-basin {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    background: #e2e8f0;
+    border: 3px solid var(--outline);
+    border-radius: 6px 6px 10px 10px;
+    overflow: hidden;
+  }
+  .water-stream {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    width: 6px;
+    height: 0;
+    background: repeating-linear-gradient(180deg, #74c0fc 0px, #a5d8ff 6px, #4dabf7 12px);
+    transform: translateX(-50%);
+    transition: height 0.2s;
+    z-index: 8;
+    border-radius: 3px;
+  }
+  .sink-area.running .water-stream {
+    height: 34px;
+    animation: waterFlow 0.3s linear infinite;
+  }
+  @keyframes waterFlow {
+    from { background-position: 0 0; }
+    to { background-position: 0 12px; }
+  }
+
+  /* Gavetas Reais */
+  .drawer-stack {
+    width: 44%;
+    height: 100%;
+    margin-left: 34%;
+    border-left: 3px solid var(--outline);
+    border-right: 3px solid var(--outline);
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+  }
+  .drawer {
+    flex: 1;
+    border-bottom: 3px solid var(--outline);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: rgba(255,255,255,0.12);
+  }
+  .drawer:last-child { border-bottom: none; }
+  .drawer-handle {
+    width: 34px;
+    height: 8px;
+    background: #fff3d6;
+    border: 2px solid var(--outline);
+    border-radius: 4px;
+  }
+
+  /* =========================================================
+     FOGÃO E FORNO RETRÔ REAL (DIREITA)
+  ========================================================= */
+  .stove-oven {
+    position: absolute;
+    right: 3%;
+    top: 54%;
+    width: 23%;
+    height: 34%;
+    background: #fff5eb;
+    border: 4px solid var(--outline);
+    border-radius: 8px;
+    z-index: 7;
+    box-shadow: var(--shadow-pixel);
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  }
+  .stove-top {
+    height: 14%;
+    background: #4a4e69;
+    border-bottom: 3px solid var(--outline);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 8px;
+  }
+  .burner {
+    width: 18%;
+    height: 8px;
+    background: #22223b;
+    border-radius: 4px 4px 0 0;
+    border: 2px solid #9a8c98;
+  }
+  .oven-controls {
+    height: 18%;
+    background: var(--cabinet-color);
+    border-bottom: 3px solid var(--outline);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 6px;
+  }
+  .oven-knob {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--outline);
+  }
+  .oven-temp-display {
+    background: #2b2d42;
+    color: #80ed99;
+    font-family: 'Silkscreen', monospace;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 2px solid var(--outline);
+  }
+  .oven-door {
+    flex: 1;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .oven-handle {
+    width: 70%;
+    height: 7px;
+    background: #d9e2ec;
+    border: 2px solid var(--outline);
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .oven-window {
+    width: 86%;
+    height: 70%;
+    background: #3d3430;
+    border: 3px solid var(--outline);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transition: background 0.4s;
+  }
+  .oven-window.on {
+    background: radial-gradient(circle at center, #ffb703 0%, #fb8500 60%, #7f2d00 100%);
+    box-shadow: inset 0 0 14px #ffe066;
+  }
+  .oven-rack {
+    position: absolute;
+    bottom: 22%;
+    left: 6%;
+    right: 6%;
+    height: 3px;
+    background: #9fb3c8;
+  }
+  .oven-pan-visual {
+    position: relative;
+    bottom: 22%;
+    width: 58%;
+    height: 22%;
+    background: #adb5bd;
+    border: 2px solid var(--outline);
+    border-radius: 3px 3px 6px 6px;
+    display: none;
+    justify-content: center;
+  }
+  .oven-pan-visual.has-batter { display: flex; }
+  .oven-batter-rise {
+    position: absolute;
+    bottom: 85%;
+    width: 88%;
+    height: 10px;
+    background: #f5d0a9;
+    border: 2px solid var(--outline);
+    border-radius: 50% 50% 0 0;
+    transition: height 0.5s, background 0.5s;
+  }
+
+  /* =========================================================
+     ESTAÇÃO DE PREPARO NA BANCADA CENTRAL (TIGELA / INGREDIENTES)
+  ========================================================= */
+  #prep-station {
+    position: absolute;
+    left: 39%;
+    top: 37%;
+    width: 31%;
+    height: 22%;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .active-bowl-wrap {
+    position: relative;
+    width: 130px;
+    height: 92px;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .active-bowl-wrap.visible { display: flex; }
+
+  .bowl-svg {
+    width: 120px;
+    height: 70px;
+    filter: drop-shadow(0 4px 0 rgba(92,67,56,0.25));
+  }
+  .bowl-batter-fill {
+    transition: fill 0.4s, transform 0.3s;
+  }
+  .bowl-floating-fx {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    pointer-events: none;
+    animation: floatUp 0.9s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -36px) scale(1.2); }
+  }
+
+  /* =========================================================
+     SISTEMA DE BRILHO SEQUENCIAL & BRILHO ATRAVÉS DOS MÓVEIS
+  ========================================================= */
+  .glow-target {
+    animation: kawaiiGlow 1.1s ease-in-out infinite !important;
+    z-index: 15 !important;
+  }
+
+  @keyframes kawaiiGlow {
+    0%, 100% {
+      box-shadow: 0 0 0 3px #fff59d, 0 0 18px 6px #ffd166, inset 0 0 12px rgba(255,245,157,0.7);
+      filter: brightness(1.06);
+    }
+    50% {
+      box-shadow: 0 0 0 5px #ffffff, 0 0 28px 12px #ff9ebb, inset 0 0 18px rgba(255,255,255,0.9);
+      filter: brightness(1.14);
+    }
+  }
+
+  /* Silhueta luminosa através do móvel fechado (Modo Assistido) */
+  .xray-beacon {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .xray-beacon.active {
+    display: flex;
+  }
+  .xray-orb {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,224,102,0.85) 50%, rgba(255,143,171,0) 75%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    animation: xrayPulse 1.15s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px #fff);
+  }
+  @keyframes xrayPulse {
+    0%, 100% { transform: scale(0.92); opacity: 0.85; }
+    50% { transform: scale(1.12); opacity: 1; }
+  }
+
+  /* =========================================================
+     ITENS DENTRO DOS MÓVEIS
+  ========================================================= */
+  .item-card {
+    background: #fffdf9;
+    border: 2.5px solid var(--outline);
+    border-radius: 10px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+    text-align: center;
+  }
+  .item-card:hover {
+    transform: translateY(-2px);
+    background: #fff3f6;
+  }
+  .item-emoji {
+    font-size: 26px;
+    line-height: 1;
+  }
+  .item-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.1;
+  }
+
+  /* =========================================================
+     HUD SUPERIOR MINIMALISTA DURANTE O JOGO
+  ========================================================= */
+  #hud-bar {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 30;
+    display: none;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+  #hud-bar.active { display: flex; }
+
+  .hud-panel {
+    background: rgba(255, 250, 245, 0.94);
+    border: 3px solid var(--outline);
+    border-radius: 12px;
+    padding: 6px 12px;
+    box-shadow: var(--shadow-pixel);
+    pointer-events: auto;
+  }
+  .hud-recipe-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--outline);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-mode-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 2px solid var(--outline);
+    background: #a8e6cf;
+  }
+  .hud-mode-badge.free { background: #ffd166; }
+
+  .hud-step-box {
+    flex: 1;
+    max-width: 480px;
+    text-align: center;
+  }
+  .hud-step-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #f0e2d6;
+    border: 2px solid var(--outline);
+    border-radius: 6px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff8fab, #ffb703, #74c69d);
+    transition: width 0.35s ease;
+  }
+
+  .hud-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-kawaii {
+    background: #fff5f8;
+    color: var(--text-main);
+    border: 3px solid var(--outline);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--outline);
+    transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+  }
+  .btn-kawaii:hover { background: #ffe3ec; }
+  .btn-kawaii:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--outline); }
+  .btn-kawaii.primary { background: #ff8fab; color: #fff; }
+  .btn-kawaii.primary:hover { background: #ff7597; }
+  .btn-kawaii.mint { background: #a8e6cf; }
+  .btn-kawaii.mint:hover { background: #8edbc0; }
+  .btn-kawaii.gold { background: #ffd166; }
+
+  /* Toast de feedback discreto */
+  #toast-msg {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ui-bg);
+    border: 3px solid var(--outline);
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: var(--shadow-pixel);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  #toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* =========================================================
+     OVERLAYS / MODAIS (MENU, RECEITAS, MINIJOGOS, FORNO, DECORAÇÃO)
+  ========================================================= */
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(58, 42, 36, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay-screen.active { display: flex; }
+
+  .modal-card {
+    background: var(--ui-bg);
+    border: 4px solid var(--outline);
+    border-radius: 18px;
+    box-shadow: 0 12px 0 rgba(92,67,56,0.28);
+    max-width: 780px;
+    width: 96%;
+    max-height: 92%;
+    overflow-y: auto;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px dashed #e2c5a8;
+    padding-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--outline);
+  }
+
+  /* Menu Principal */
+  #screen-main-menu {
+    background: rgba(255, 243, 230, 0.42);
+  }
+  .main-menu-box {
+    background: rgba(255, 250, 245, 0.95);
+    border: 4px solid var(--outline);
+    border-radius: 22px;
+    padding: 24px 32px;
+    text-align: center;
+    box-shadow: 0 10px 0 rgba(92,67,56,0.25);
+    max-width: 420px;
+    width: 92%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .game-logo {
+    font-size: 26px;
+    color: #ff6b93;
+    text-shadow: 2px 2px 0 #5c4338;
+    line-height: 1.2;
+  }
+  .game-subtitle {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+  }
+  .stars-summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #fff3cd;
+    border: 2px solid var(--outline);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    align-self: center;
+  }
+
+  /* Livro de Receitas */
+  .category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cat-tab {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 2px solid var(--outline);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cat-tab.active { background: #ff8fab; color: #fff; }
+
+  .recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .recipe-card {
+    background: #fff;
+    border: 3px solid var(--outline);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    transition: transform 0.15s;
+  }
+  .recipe-card:hover { transform: translateY(-2px); }
+  .recipe-card.locked {
+    opacity: 0.72;
+    background: #f3ece7;
+  }
+  .recipe-icon-big { font-size: 40px; text-align: center; }
+  .recipe-meta { font-size: 11px; color: var(--text-soft); display: flex; justify-content: space-between; }
+
+  /* Painel de Medição */
+  .measure-box {
+    text-align: center;
+    max-width: 400px;
+  }
+  .measure-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px 0;
+  }
+  .measure-val {
+    font-size: 24px;
+    font-weight: 700;
+    min-width: 110px;
+    background: #fff;
+    border: 3px solid var(--outline);
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+
+  /* Minijogos */
+  .minigame-area {
+    width: 100%;
+    height: 220px;
+    background: #fff6ec;
+    border: 3px dashed var(--outline);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .mg-bowl {
+    font-size: 72px;
+    transition: transform 0.1s;
+  }
+  .mg-tool {
+    position: absolute;
+    font-size: 48px;
+    pointer-events: none;
+    transition: transform 0.08s;
+  }
+  .mg-bar-wrap {
+    width: 80%;
+    height: 16px;
+    background: #eee;
+    border: 2.5px solid var(--outline);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .mg-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: #74c69d;
+    transition: width 0.1s;
+  }
+
+  /* Forno Modal */
+  .oven-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  @media (max-width: 600px) {
+    .oven-panel-grid { grid-template-columns: 1fr; }
+  }
+  .oven-big-viewer {
+    height: 170px;
+    background: #3d3430;
+    border: 4px solid var(--outline);
+    border-radius: 14px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .oven-big-viewer.on {
+    background: radial-gradient(circle, #ffd166 0%, #f77f00 65%, #7f2d00 100%);
+  }
+  .bake-meter {
+    width: 100%;
+    height: 18px;
+    border: 2.5px solid var(--outline);
+    border-radius: 10px;
+    background: linear-gradient(90deg, #e9ecef 0%, #ffe066 45%, #74c69d 68%, #74c69d 84%, #d62828 96%);
+    position: relative;
+    margin-top: 6px;
+  }
+  .bake-needle {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 22px;
+    background: var(--outline);
+    border-radius: 3px;
+    left: 0%;
+    transition: left 0.15s linear;
+  }
+
+  /* Decoração & Modo Foto Canvas */
+  .decor-layout {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  #decor-canvas, #photo-canvas {
+    border: 4px solid var(--outline);
+    border-radius: 14px;
+    background: #fff9f2;
+    cursor: crosshair;
+    touch-action: none;
+    max-width: 100%;
+  }
+  .decor-palette {
+    flex: 1;
+    min-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .decor-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .decor-btn {
+    padding: 6px 4px;
+    border: 2.5px solid var(--outline);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .decor-btn.selected {
+    background: #ffd1dc;
+    box-shadow: 0 0 0 2px #ff6b93;
+  }
+
+  /* Personalização */
+  .custom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    background: #fff;
+    border: 2px solid #e2c5a8;
+    border-radius: 10px;
+  }
+  .swatch-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid var(--outline);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .swatch.active { transform: scale(1.15); box-shadow: 0 0 0 2px #ff6b93; }

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>COZY BAKING — Jogo de Confeitaria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="game-viewport">
+  <!-- =========================================================
+       COZINHA ESTÁTICA (VISÃO FRONTAL FIXA, SEM MÃOS)
+  ========================================================= -->
+  <div id="kitchen-scene">
+    <div class="backsplash"></div>
+    <div class="kitchen-floor"></div>
+
+    <!-- JANELA COM CLIMA DINÂMICO -->
+    <div id="kitchen-window" class="kitchen-window weather-sunny" title="Clique para mudar o clima/horário">
+      <div class="window-sky-fx">
+        <div class="window-sun"></div>
+        <div class="window-cloud"></div>
+        <div class="window-cloud c2"></div>
+        <!-- Gotas de chuva -->
+        <div class="rain-drop" style="left:15%; animation-delay:0s;"></div>
+        <div class="rain-drop" style="left:32%; animation-delay:0.2s;"></div>
+        <div class="rain-drop" style="left:48%; animation-delay:0.4s;"></div>
+        <div class="rain-drop" style="left:65%; animation-delay:0.1s;"></div>
+        <div class="rain-drop" style="left:82%; animation-delay:0.35s;"></div>
+        <!-- Estrelas -->
+        <div class="star-dot" style="left:20%; top:18%;"></div>
+        <div class="star-dot" style="left:42%; top:28%; animation-delay:0.4s;"></div>
+        <div class="star-dot" style="left:68%; top:15%; animation-delay:0.8s;"></div>
+        <div class="star-dot" style="left:80%; top:36%; animation-delay:0.2s;"></div>
+      </div>
+      <div class="window-frame-v"></div>
+      <div class="window-frame-h"></div>
+      <div class="curtain left"></div>
+      <div class="curtain right"></div>
+      <div id="window-plant" class="window-plant">🪴</div>
+      <div id="weather-badge" class="window-weather-badge">☀️ Sol</div>
+    </div>
+
+    <!-- GELADEIRA RETRÔ REAL -->
+    <div id="furn-fridge" class="fridge" onclick="KitchenUI.toggleFurniture('fridge')">
+      <div class="xray-beacon" id="xray-fridge"><div class="xray-orb">✨</div></div>
+      <div class="fridge-freezer">
+        <div class="fridge-badge pixel-font">COZY</div>
+        <div class="fridge-handle"></div>
+      </div>
+      <div class="fridge-main">
+        <div class="fridge-handle"></div>
+        <div class="fridge-magnet" style="top:18%; left:18%;">🍓</div>
+        <div class="fridge-magnet" style="top:38%; left:26%;">🧁</div>
+        <div class="fridge-magnet" style="top:60%; left:16%;">⭐</div>
+      </div>
+      <div class="fridge-feet">
+        <div class="fridge-foot"></div>
+        <div class="fridge-foot"></div>
+      </div>
+      <div class="furniture-label">Geladeira</div>
+    </div>
+
+    <!-- ARMÁRIO SUPERIOR ESQUERDO (INGREDIENTES SECOS) -->
+    <div id="furn-pantry" class="upper-cabinet left" onclick="KitchenUI.toggleFurniture('pantry')">
+      <div class="xray-beacon" id="xray-pantry"><div class="xray-orb">✨</div></div>
+      <div class="cab-door"><div class="cab-panel"></div><div class="cab-knob"></div></div>
+      <div class="cab-door"><div class="cab-panel"></div><div class="cab-knob"></div></div>
+      <div class="furniture-label">Despensa</div>
+    </div>
+
+    <!-- ARMÁRIO SUPERIOR DIREITO (UTENSÍLIOS E FORMAS) -->
+    <div id="furn-utensils" class="upper-cabinet right" onclick="KitchenUI.toggleFurniture('utensils')">
+      <div class="xray-beacon" id="xray-utensils"><div class="xray-orb">✨</div></div>
+      <div class="cab-door"><div class="cab-panel"></div><div class="cab-knob"></div></div>
+      <div class="cab-door"><div class="cab-panel"></div><div class="cab-knob"></div></div>
+      <div class="furniture-label">Utensílios</div>
+    </div>
+
+    <!-- PIA REAL COM TORNEIRA -->
+    <div id="kitchen-sink" class="sink-area" onclick="KitchenUI.toggleSink()" title="Torneira da pia">
+      <div class="faucet-neck"></div>
+      <div class="water-stream"></div>
+      <div class="sink-basin"></div>
+    </div>
+
+    <!-- BANCADA CENTRAL -->
+    <div class="counter-surface"></div>
+
+    <!-- ESTAÇÃO DE PREPARO NA BANCADA (TIGELA ATIVA) -->
+    <div id="prep-station">
+      <div id="active-bowl" class="active-bowl-wrap" onclick="Game.onBowlClick()">
+        <svg class="bowl-svg" viewBox="0 0 120 70">
+          <!-- Massa dentro da tigela -->
+          <ellipse id="bowl-batter" class="bowl-batter-fill" cx="60" cy="24" rx="46" ry="12" fill="transparent"/>
+          <!-- Corpo da tigela retrô -->
+          <path d="M10,22 Q12,64 60,64 Q108,64 110,22 Z" fill="#fff0f5" stroke="#5c4338" stroke-width="4"/>
+          <ellipse cx="60" cy="22" rx="50" ry="10" fill="none" stroke="#5c4338" stroke-width="4"/>
+          <!-- Listras fofas -->
+          <path d="M18,38 Q60,48 102,38" fill="none" stroke="#ff8fab" stroke-width="4"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ARMÁRIO INFERIOR E GAVETAS REAIS -->
+    <div class="lower-cabinets">
+      <div id="furn-drawers" class="drawer-stack" onclick="KitchenUI.toggleFurniture('drawers')">
+        <div class="xray-beacon" id="xray-drawers"><div class="xray-orb">✨</div></div>
+        <div class="drawer"><div class="drawer-handle"></div></div>
+        <div class="drawer"><div class="drawer-handle"></div></div>
+        <div class="drawer"><div class="drawer-handle"></div></div>
+        <div class="furniture-label">Gavetas</div>
+      </div>
+    </div>
+
+    <!-- FOGÃO E FORNO RETRÔ REAL -->
+    <div id="furn-oven" class="stove-oven" onclick="OvenSys.openModal()">
+      <div class="xray-beacon" id="xray-oven"><div class="xray-orb">✨</div></div>
+      <div class="stove-top">
+        <div class="burner"></div><div class="burner"></div><div class="burner"></div><div class="burner"></div>
+      </div>
+      <div class="oven-controls">
+        <div class="oven-knob"></div>
+        <div class="oven-knob"></div>
+        <div id="oven-mini-temp" class="oven-temp-display">OFF</div>
+      </div>
+      <div class="oven-door">
+        <div class="oven-handle"></div>
+        <div id="oven-mini-window" class="oven-window">
+          <div class="oven-rack"></div>
+          <div id="oven-mini-pan" class="oven-pan-visual">
+            <div id="oven-mini-batter" class="oven-batter-rise"></div>
+          </div>
+        </div>
+      </div>
+      <div class="furniture-label">Fogão & Forno</div>
+    </div>
+
+    <!-- =========================================================
+         INTERIORES DOS MÓVEIS (ABREM AO CLICAR)
+    ========================================================= -->
+    <div id="interior-fridge" class="furniture-interior" style="left:21%; top:14%; width:270px;">
+      <div class="interior-header">
+        <span>❄️ Interior da Geladeira</span>
+        <button class="btn-close-small" onclick="KitchenUI.closeAllInteriors()">✕</button>
+      </div>
+      <div class="shelf-grid" id="grid-fridge"></div>
+    </div>
+
+    <div id="interior-pantry" class="furniture-interior" style="left:22%; top:36%; width:290px;">
+      <div class="interior-header">
+        <span>🧺 Despensa (Secos)</span>
+        <button class="btn-close-small" onclick="KitchenUI.closeAllInteriors()">✕</button>
+      </div>
+      <div class="shelf-grid" id="grid-pantry"></div>
+    </div>
+
+    <div id="interior-utensils" class="furniture-interior" style="right:4%; top:36%; width:270px;">
+      <div class="interior-header">
+        <span>🥣 Armário de Utensílios</span>
+        <button class="btn-close-small" onclick="KitchenUI.closeAllInteriors()">✕</button>
+      </div>
+      <div class="shelf-grid" id="grid-utensils"></div>
+    </div>
+
+    <div id="interior-drawers" class="furniture-interior" style="left:36%; bottom:20%; width:270px;">
+      <div class="interior-header">
+        <span>🥄 Gavetas de Confeitaria</span>
+        <button class="btn-close-small" onclick="KitchenUI.closeAllInteriors()">✕</button>
+      </div>
+      <div class="shelf-grid" id="grid-drawers"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HUD SUPERIOR DURANTE A PARTIDA
+  ========================================================= -->
+  <div id="hud-bar">
+    <div class="hud-panel">
+      <div class="hud-recipe-title">
+        <span id="hud-recipe-name">Bolo de Morango</span>
+        <span id="hud-mode-badge" class="hud-mode-badge">Assistido</span>
+      </div>
+      <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">
+        ⏱️ <span id="hud-timer">00:00</span> | Etapa <span id="hud-step-num">1/10</span>
+      </div>
+    </div>
+
+    <div class="hud-panel hud-step-box">
+      <div id="hud-step-text" class="hud-step-text">Pegue a tigela no armário de utensílios.</div>
+      <div class="progress-track"><div id="hud-progress" class="progress-fill"></div></div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="btn-kawaii gold" onclick="UI.openRecipeBook(true)">📖 Livro</button>
+      <button class="btn-kawaii" onclick="UI.openOverlay('screen-pause')">⏸️ Pausa</button>
+    </div>
+  </div>
+
+  <div id="toast-msg">Mensagem</div>
+
+  <!-- =========================================================
+       TELA: MENU PRINCIPAL
+  ========================================================= -->
+  <div id="screen-main-menu" class="overlay-screen active">
+    <div class="main-menu-box">
+      <div style="font-size:36px;">🍰✨🧁</div>
+      <div class="game-logo pixel-font">COZY BAKING</div>
+      <div class="game-subtitle">Confeitaria Retrô Pastel em Primeira Pessoa</div>
+      <div class="stars-summary">⭐ <span id="menu-total-stars">0</span> Estrelas Coletadas</div>
+      <button class="btn-kawaii primary" onclick="UI.openRecipeBook(false)">🎂 Jogar</button>
+      <button class="btn-kawaii mint" onclick="UI.openRecipeBook(false, true)">📖 Livro de Receitas</button>
+      <button class="btn-kawaii" onclick="UI.openCustomize()">🎨 Personalizar Cozinha</button>
+      <button class="btn-kawaii" onclick="UI.openSettings()">⚙️ Configurações</button>
+      <button class="btn-kawaii" onclick="UI.openOverlay('screen-credits')">💌 Créditos</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: LIVRO DE RECEITAS & SELEÇÃO DE MODO
+  ========================================================= -->
+  <div id="screen-recipes" class="overlay-screen">
+    <div class="modal-card">
+      <div class="modal-title-row">
+        <div class="modal-title pixel-font">📖 Livro de Receitas</div>
+        <button class="btn-kawaii" onclick="UI.closeRecipeBook()">Fechar</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="category-tabs" id="recipe-categories"></div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700;">
+          Modo:
+          <button id="btn-mode-assisted" class="cat-tab active" onclick="Game.setMode('assisted')">✨ Assistido</button>
+          <button id="btn-mode-free" class="cat-tab" onclick="Game.setMode('free')">🧭 Livre</button>
+        </div>
+      </div>
+
+      <div class="recipes-grid" id="recipes-grid"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: PAINEL DE MEDIÇÃO DE INGREDIENTES
+  ========================================================= -->
+  <div id="screen-measure" class="overlay-screen">
+    <div class="modal-card measure-box">
+      <div class="modal-title-row">
+        <div class="modal-title" id="measure-title">🥣 Medir Ingrediente</div>
+        <button class="btn-close-small" onclick="UI.closeOverlay('screen-measure')">✕</button>
+      </div>
+      <div id="measure-icon" style="font-size:48px;">🌾</div>
+      <div id="measure-hint" style="font-size:13px; color:var(--text-soft);">Ajuste a quantidade correta da receita:</div>
+      <div class="measure-controls">
+        <button class="btn-kawaii" onclick="Game.adjustMeasure(-1)">➖</button>
+        <div id="measure-value" class="measure-val">1 xícara</div>
+        <button class="btn-kawaii" onclick="Game.adjustMeasure(1)">➕</button>
+      </div>
+      <button class="btn-kawaii primary" onclick="Game.confirmMeasure()">Adicionar à Tigela</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: MINIJOGOS INTERATIVOS (SEM MÃOS)
+  ========================================================= -->
+  <div id="screen-minigame" class="overlay-screen">
+    <div class="modal-card" style="max-width:480px; text-align:center;">
+      <div class="modal-title-row">
+        <div id="mg-title" class="modal-title">🥚 Minijogo</div>
+      </div>
+      <div id="mg-desc" style="font-size:13px; color:var(--text-soft);">Instrução</div>
+      <div id="mg-area" class="minigame-area">
+        <div id="mg-tool" class="mg-tool">🥚</div>
+        <div id="mg-bowl" class="mg-bowl">🥣</div>
+      </div>
+      <div class="mg-bar-wrap" style="margin:0 auto;">
+        <div id="mg-bar" class="mg-bar-fill"></div>
+      </div>
+      <div id="mg-status" style="font-size:12px; font-weight:700;">0%</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: FORNO FUNCIONAL (TEMPERATURA E TEMPO)
+  ========================================================= -->
+  <div id="screen-oven" class="overlay-screen">
+    <div class="modal-card" style="max-width:600px;">
+      <div class="modal-title-row">
+        <div class="modal-title pixel-font">🔥 Forno Retrô</div>
+        <button class="btn-kawaii" onclick="UI.closeOverlay('screen-oven')">Fechar</button>
+      </div>
+      <div class="oven-panel-grid">
+        <div>
+          <div id="oven-big-viewer" class="oven-big-viewer">
+            <div style="position:absolute; bottom:18%; left:8%; right:8%; height:4px; background:#adb5bd;"></div>
+            <div id="oven-big-pan" style="position:relative; bottom:18%; width:130px; height:36px; background:#ced4da; border:3px solid var(--outline); border-radius:4px 4px 10px 10px; display:none; justify-content:center;">
+              <div id="oven-big-batter" style="position:absolute; bottom:86%; width:114px; height:14px; background:#f5d0a9; border:3px solid var(--outline); border-radius:50% 50% 0 0; transition:height 0.3s, background 0.3s;"></div>
+            </div>
+          </div>
+          <div style="margin-top:8px; font-size:12px; font-weight:700; display:flex; justify-content:space-between;">
+            <span>Cru</span><span>Quase</span><span style="color:#2d6a4f;">Perfeito!</span><span style="color:#d62828;">Queimado</span>
+          </div>
+          <div class="bake-meter"><div id="bake-needle" class="bake-needle"></div></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:#fff; border:2px solid var(--outline); border-radius:10px; padding:10px; text-align:center;">
+            <div style="font-size:12px; color:var(--text-soft);">Temperatura do Forno</div>
+            <div id="oven-temp-readout" class="pixel-font" style="font-size:22px; margin:4px 0;">180°C</div>
+            <div style="display:flex; justify-content:center; gap:8px;">
+              <button class="btn-kawaii" onclick="OvenSys.changeTemp(-10)">-10°C</button>
+              <button class="btn-kawaii" onclick="OvenSys.changeTemp(10)">+10°C</button>
+            </div>
+          </div>
+          <button id="btn-oven-power" class="btn-kawaii gold" onclick="OvenSys.togglePower()">🔌 Ligar Forno</button>
+          <button id="btn-oven-action" class="btn-kawaii primary" onclick="OvenSys.putOrTakePan()">🍰 Colocar Forma no Forno</button>
+          <div id="oven-ideal-hint" style="font-size:11px; color:var(--text-soft); text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: DECORAÇÃO LIVRE (SEM LIMITE DE TEMPO)
+  ========================================================= -->
+  <div id="screen-decor" class="overlay-screen">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-title-row">
+        <div class="modal-title pixel-font">🎨 Decoração Livre</div>
+        <div style="font-size:12px; color:var(--text-soft);">Clique ou arraste sobre a sobremesa!</div>
+      </div>
+      <div class="decor-layout">
+        <canvas id="decor-canvas" width="320" height="300"></canvas>
+        <div class="decor-palette">
+          <div style="font-size:13px; font-weight:700;">Coberturas & Enfeites:</div>
+          <div class="decor-tools-grid" id="decor-tools-grid"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-kawaii" style="flex:1;" onclick="DecorSys.clearDecor()">🧹 Limpar</button>
+            <button class="btn-kawaii primary" style="flex:1;" onclick="DecorSys.finishDecor()">✨ Finalizar!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: RESULTADO FINAL & AVALIAÇÃO
+  ========================================================= -->
+  <div id="screen-result" class="overlay-screen">
+    <div class="modal-card" style="max-width:540px; text-align:center;">
+      <div class="modal-title pixel-font">🎉 Sobremesa Pronta!</div>
+      <div id="result-recipe-name" style="font-size:18px; font-weight:700;"></div>
+      <img id="result-dessert-img" alt="Sobremesa finalizada" style="width:190px; height:178px; object-fit:contain; margin:0 auto; border:3px solid var(--outline); border-radius:14px; background:#fff9f2;">
+      <div id="result-stars" style="font-size:30px; letter-spacing:4px;">⭐⭐⭐⭐⭐</div>
+      <div id="result-breakdown" style="background:#fff; border:2px solid #e2c5a8; border-radius:12px; padding:10px; font-size:12px; text-align:left; display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>
+      <div id="result-unlocks" style="font-size:13px; font-weight:700; color:#d6336c;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+        <button class="btn-kawaii gold" onclick="PhotoSys.open()">📸 Modo Fotografia</button>
+        <button class="btn-kawaii mint" onclick="Game.restartRecipe()">🔄 Fazer Novamente</button>
+        <button class="btn-kawaii primary" onclick="UI.backToMenu()">🏠 Menu Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: MODO FOTOGRAFIA
+  ========================================================= -->
+  <div id="screen-photo" class="overlay-screen">
+    <div class="modal-card" style="max-width:560px; text-align:center;">
+      <div class="modal-title-row">
+        <div class="modal-title pixel-font">📸 Modo Fotografia</div>
+        <button class="btn-kawaii" onclick="UI.closeOverlay('screen-photo')">Voltar</button>
+      </div>
+      <canvas id="photo-canvas" width="360" height="320" style="margin:0 auto;"></canvas>
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn-kawaii" onclick="PhotoSys.zoom(0.1)">🔍 Zoom +</button>
+        <button class="btn-kawaii" onclick="PhotoSys.zoom(-0.1)">🔎 Zoom -</button>
+        <button class="btn-kawaii mint" onclick="PhotoSys.nextBg()">🖼️ Trocar Cenário</button>
+        <button class="btn-kawaii primary" onclick="PhotoSys.download()">💾 Salvar PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: PERSONALIZAR COZINHA
+  ========================================================= -->
+  <div id="screen-customize" class="overlay-screen">
+    <div class="modal-card" style="max-width:580px;">
+      <div class="modal-title-row">
+        <div class="modal-title pixel-font">🎨 Personalizar Cozinha</div>
+        <button class="btn-kawaii" onclick="UI.closeOverlay('screen-customize')">Pronto</button>
+      </div>
+      <div id="customize-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: CONFIGURAÇÕES
+  ========================================================= -->
+  <div id="screen-settings" class="overlay-screen">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-title-row">
+        <div class="modal-title pixel-font">⚙️ Configurações</div>
+        <button class="btn-kawaii" onclick="UI.closeOverlay('screen-settings')">Fechar</button>
+      </div>
+      <div class="custom-row">
+        <span>🎵 Música Relaxante</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="cfg-music-on" checked onchange="AudioSys.updateSettings()">
+          <input type="range" id="cfg-music-vol" min="0" max="1" step="0.05" value="0.35" oninput="AudioSys.updateSettings()">
+        </div>
+      </div>
+      <div class="custom-row">
+        <span>🔊 Efeitos Sonoros</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="cfg-sfx-on" checked onchange="AudioSys.updateSettings()">
+          <input type="range" id="cfg-sfx-vol" min="0" max="1" step="0.05" value="0.6" oninput="AudioSys.updateSettings()">
+        </div>
+      </div>
+      <div class="custom-row">
+        <span>🌤️ Clima da Janela</span>
+        <button class="btn-kawaii" onclick="KitchenUI.cycleWeather()">Alternar Clima</button>
+      </div>
+      <button class="btn-kawaii" style="background:#ffe3e3; color:#c92a2a;" onclick="SaveSys.resetAll()">🗑️ Resetar Progresso</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA: PAUSA & CRÉDITOS
+  ========================================================= -->
+  <div id="screen-pause" class="overlay-screen">
+    <div class="modal-card" style="max-width:340px; text-align:center;">
+      <div class="modal-title pixel-font">⏸️ Jogo Pausado</div>
+      <button class="btn-kawaii primary" onclick="UI.closeOverlay('screen-pause')">▶️ Retomar</button>
+      <button class="btn-kawaii gold" onclick="UI.closeOverlay('screen-pause'); UI.openRecipeBook(true)">📖 Livro de Receitas</button>
+      <button class="btn-kawaii mint" onclick="UI.closeOverlay('screen-pause'); Game.restartRecipe()">🔄 Reiniciar Receita</button>
+      <button class="btn-kawaii" onclick="UI.openSettings()">⚙️ Configurações</button>
+      <button class="btn-kawaii" onclick="UI.backToMenu()">🏠 Menu Principal</button>
+    </div>
+  </div>
+
+  <div id="screen-credits" class="overlay-screen">
+    <div class="modal-card" style="max-width:420px; text-align:center;">
+      <div class="modal-title pixel-font">💌 Créditos</div>
+      <p style="font-size:14px; line-height:1.5;">
+        <strong>COZY BAKING</strong> foi criado com carinho em estética retrô pastel kawaii,
+        inspirado nos clássicos jogos de confeitaria em câmera fixa.
+      </p>
+      <p style="font-size:12px; color:var(--text-soft);">
+        Áudio procedural via Web Audio API • Salvamento automático local • 100% PT-BR.
+      </p>
+      <button class="btn-kawaii primary" onclick="UI.closeOverlay('screen-credits')">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
