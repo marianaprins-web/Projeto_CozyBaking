@@ -50,10 +50,10 @@
   /* Container Principal Responsivo */
   #game-viewport {
     position: relative;
-    width: 100vw;
-    height: 100vh;
-    max-width: 1360px;
-    max-height: 820px;
+    width: 96vw;
+    height: 94vh;
+    max-width: none;
+    max-height: none;
     background: var(--wall-bg);
     border: 4px solid var(--outline);
     border-radius: 16px;
