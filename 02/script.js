@@ -1567,17 +1567,17 @@ const UI = {
       const card = document.createElement('div');
       card.className = 'recipe-card' + (unlocked ? '' : ' locked');
       const ingList = r.steps.filter(s => s.type === 'measure').map(s => `${ITEMS[s.item].name} (${s.target} ${ITEMS[s.item].unit})`).join(', ');
-      card.innerHTML = `
-        <div class="recipe-icon-big">${unlocked ? getItemArt(r.artKey) : '<span style="font-size:13px;font-weight:700;">BLOQUEADA</span>'}</div>
-        <div style="font-weight:700; font-size:15px; text-align:center;">${r.name}</div>
+   card.innerHTML = `
+        <div class="recipe-icon-big">${unlocked ? getItemArt(r.artKey) : '<span style="font-size:14px;font-weight:700;">BLOQUEADA</span>'}</div>
+        <div style="font-weight:700; font-size:18px; text-align:center;">${r.name}</div>
         <div class="recipe-meta"><span>${r.difficulty}</span><span>${r.temp}°C</span><span>${best}/5 ★</span></div>
-        <div style="font-size:11px; color:var(--text-soft);">${r.desc}</div>
-        <div style="font-size:10px; background:#fff8f0; padding:4px 6px; border-radius:6px; border:1px solid #e2c5a8;">
+        <div style="font-size:13.5px; color:var(--text-soft); line-height:1.35;">${r.desc}</div>
+        <div style="font-size:12.5px; background:#fff8f0; padding:6px 8px; border-radius:6px; border:1px solid #e2c5a8; line-height:1.35;">
           <strong>Ingredientes:</strong> ${ingList}
         </div>
         ${unlocked
           ? `<button class="btn-kawaii primary" style="margin-top:auto;" onclick="Game.startRecipe('${r.id}')">${inGame ? 'Trocar para esta' : 'Preparar'}</button>`
-          : `<div style="font-size:11px; font-weight:700; text-align:center; color:#c92a2a; margin-top:auto;">Desbloqueia com ${r.unlockStars} ★</div>`
+          : `<div style="font-size:13px; font-weight:700; text-align:center; color:#c92a2a; margin-top:auto;">Desbloqueia com ${r.unlockStars} ★</div>`
         }
       `;
       grid.appendChild(card);
